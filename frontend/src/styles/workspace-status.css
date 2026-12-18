@@ -1,0 +1,70 @@
+.access-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+}
+.access-panel {
+  width: min(100%, 410px);
+  padding: 24px;
+}
+.access-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.access-head > div {
+  flex: 1;
+}
+.access-head strong,
+.access-head small {
+  display: block;
+}
+.access-head strong {
+  font-size: 18px;
+  line-height: 1.15;
+}
+.access-head small {
+  margin-top: 5px;
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.access-panel h1 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  margin: 0 0 9px;
+}
+.access-panel p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.access-panel .access-error {
+  color: #9b2d41;
+}
+[data-theme='dark'] .access-panel .access-error {
+  color: #ffb7c3;
+}
+.button:disabled {
+  opacity: 0.65;
+}
+.profile > div {
+  min-width: 0;
+}
+.profile strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 175px;
+}
+@media (max-width: 760px) {
+  .top-actions {
+    width: min(54vw, 244px);
+  }
+  .top-actions .search {
+    min-width: 0;
+  }
+}
