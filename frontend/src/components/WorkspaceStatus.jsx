@@ -15,7 +15,12 @@ export default function WorkspaceStatus({ status, error, retry, children }) {
           {children}
         </div>
         <h1 id="access-title">
-          {{ loading: 'Opening workspace', failed: 'Workspace unavailable' }[status]}
+          {
+            {
+              loading: 'Opening workspace',
+              failed: 'Workspace unavailable',
+            }[status]
+          }
         </h1>
         {status === 'loading' && <p role="status">Connecting to Projects…</p>}
         {status === 'failed' && (

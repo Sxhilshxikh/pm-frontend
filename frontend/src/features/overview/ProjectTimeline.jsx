@@ -6,14 +6,14 @@ const series = [
 
 function targetMonths(projects) {
   const months = projects
-    .map((project) => project.date?.slice(0, 7))
+    .map((project) => (project.estimatedEndDate ?? project.date)?.slice(0, 7))
     .filter((month) => /^\d{4}-\d{2}$/.test(month))
     .sort();
   const latest = months.at(-1) || new Date().toISOString().slice(0, 7);
   const [year, month] = latest.split('-').map(Number);
   const counts = new Map();
   for (const project of projects) {
-    const key = project.date?.slice(0, 7);
+    const key = (project.estimatedEndDate ?? project.date)?.slice(0, 7);
     if (!key) continue;
     const count = counts.get(key) || { Internal: 0, Client: 0 };
     if (Object.hasOwn(count, project.type)) count[project.type]++;
@@ -35,14 +35,14 @@ export default function ProjectTimeline({ projects }) {
   const months = targetMonths(projects);
   const peak = Math.max(2, ...months.flatMap((month) => series.map(({ key }) => month[key])));
   const step = Math.ceil(peak / 2);
-  const x = (index) => 46 + 112 * index;
-  const y = (count) => 175 - (140 * count) / (step * 2);
+  const x = (index) => 105 + 138 * index;
+  const y = (count) => 164 - (132 * count) / (step * 2);
   return (
     <section className="panel timeline-panel">
       <div className="panel-head">
         <div>
           <h2>Project timeline</h2>
-          <p>Project target dates grouped by month and project type</p>
+          <p>Estimated end dates grouped by month and project type</p>
         </div>
         <span className="chart-range">6 months</span>
       </div>
@@ -58,42 +58,43 @@ export default function ProjectTimeline({ projects }) {
         <div className="chart-scroll">
           <svg
             className="timeline-chart"
-            viewBox="0 0 630 220"
+            viewBox="0 0 900 200"
             role="img"
             aria-labelledby="timeline-title timeline-description"
           >
-            <title id="timeline-title">Project target dates by month</title>
+            <title id="timeline-title">Estimated project end dates by month</title>
             <desc id="timeline-description">
               Internal and client project counts for six months ending with the latest scheduled
               target. View monthly counts below for the data.
             </desc>
             {[0, step, step * 2].map((tick) => (
               <g key={tick}>
-                <line x1="46" x2="606" y1={y(tick)} y2={y(tick)} className="chart-gridline" />
+                <line x1="40" x2="870" y1={y(tick)} y2={y(tick)} className="chart-gridline" />
                 <text x="32" y={y(tick) + 4} textAnchor="end">
                   {tick}
                 </text>
               </g>
             ))}
             {months.map((month, index) => (
-              <text key={month.id} x={x(index)} y="204" textAnchor="middle">
+              <text key={month.id} x={x(index)} y="188" textAnchor="middle">
                 {month.label}
               </text>
             ))}
-            {series.map(({ key, color }) => (
-              <g key={key}>
-                <polyline
-                  points={months.map((month, i) => x(i) + ',' + y(month[key])).join(' ')}
-                  fill="none"
-                  stroke={color}
-                  strokeWidth="2.6"
-                />
-                {months.map((month, i) => (
-                  <circle key={month.id} cx={x(i)} cy={y(month[key])} r="3.6" fill={color}>
+            {series.map(({ key, color }, seriesIndex) => (
+              <g key={key} fill={color}>
+                {months.map((month, index) => (
+                  <rect
+                    key={month.id}
+                    x={x(index) + (seriesIndex === 0 ? -31 : 4)}
+                    y={y(month[key])}
+                    width="27"
+                    height={y(0) - y(month[key])}
+                    rx="4"
+                  >
                     <title>
                       {month.label} {month.year}: {month[key]} {key.toLowerCase()}
                     </title>
-                  </circle>
+                  </rect>
                 ))}
               </g>
             ))}

@@ -1,4 +1,5 @@
-export const teams = ['Internal Team', 'Geometry', 'Ravid IT'];
+export const teams = ['Amnikon', 'Geometry', 'Ravid IT'];
+export const teamLabel = (team) => team === 'Ravid IT' ? 'Revit' : team;
 export const types = ['Internal', 'Client'];
 export const projectStates = ['Draft', 'Pending approval', 'Active', 'On hold', 'Closed'];
 export const currencyCode = 'INR';
@@ -6,7 +7,7 @@ const currencyFormatter = new Intl.NumberFormat('en-IN', {
   style: 'currency',
   currency: currencyCode,
 });
-const taskStates = ['To do', 'In progress', 'In review', 'Blocked', 'Done'];
+export const taskStates = ['To do', 'In progress', 'In review', 'Blocked', 'Done'];
 const field = (key, label, kind = 'text', choices) => ({ key, label, kind, choices });
 const status = (...choices) => field('status', 'Status', 'select', choices);
 const date = (label) => field('date', label, 'date');
@@ -21,14 +22,16 @@ export const modules = {
     record: 'project',
     action: 'New project',
     description: 'Capture requests, confirm ownership and scope, and manage the project portfolio.',
-    columns: ['name', 'type', 'team', 'owner', 'status', 'date'],
+    columns: ['name', 'type', 'team', 'owner', 'status', 'startDate', 'estimatedEndDate'],
     fields: [
       field('name', 'Project name'),
       field('type', 'Project type', 'select', types),
       field('client', 'Client company', 'client'),
-      field('team', 'Team', 'select', teams),
-      field('owner', 'Project lead'),
-      date('Target date'),
+      field('team', 'Responsible team', 'select', teams),
+      field('owner', 'Project lead', 'project-lead'),
+      field('memberIds', 'Project members', 'project-members'),
+      field('startDate', 'Start date', 'date'),
+      field('estimatedEndDate', 'Estimated end date', 'date'),
       status(...projectStates.slice(0, -1)),
       field('health', 'Health', 'select', ['On track', 'At risk', 'Off track']),
       field('scope', 'Goal and agreed scope', 'textarea'),
@@ -41,14 +44,21 @@ export const modules = {
     action: 'New milestone',
     description: 'Set delivery dates and track important checkpoints across each project.',
     fields: [
-      field('name', 'Milestone'),
+      field('name', 'Milestone', 'select', [
+        'Requirements finalized',
+        'Development phase completed',
+        'Testing phase completed',
+        'User approval received',
+        'Deployment completed',
+      ]),
       project,
       field('owner', 'Owner'),
+      field('startDate', 'Start date', 'date'),
       date('Due date'),
       status('Planned', 'In progress', 'At risk', 'Complete'),
       notes,
     ],
-    columns: ['name', 'projectId', 'owner', 'date', 'status'],
+    columns: ['name', 'projectId', 'owner', 'startDate', 'date', 'status'],
   },
   resources: {
     name: 'Resources & capacity',
@@ -57,15 +67,15 @@ export const modules = {
     action: 'Add allocation',
     description: 'Plan team assignments and compare allocated hours with available capacity.',
     fields: [
-      field('name', 'Team member'),
       project,
-      field('role', 'Role'),
+      field('name', 'Team member', 'allocation-member'),
+      field('role', 'Work role', 'allocation-role'),
       date('Week starting'),
-      field('planned', 'Allocated hours', 'number'),
-      field('capacity', 'Available hours', 'number'),
+      field('planned', 'Allocated hours / week', 'number'),
+      field('capacity', 'Available hours / week', 'number'),
       notes,
     ],
-    columns: ['name', 'projectId', 'role', 'date', 'planned', 'capacity'],
+    columns: ['projectId', 'projectLead', 'name', 'role', 'date', 'planned', 'capacity'],
   },
   tasks: {
     name: 'Tasks & delivery',
@@ -163,8 +173,8 @@ export const labels = {
   date: 'Date',
   amount: 'Amount (' + currencyCode + ')',
   hours: 'Hours',
-  planned: 'Allocated hours',
-  capacity: 'Available hours',
+  planned: 'Allocated hours / week',
+  capacity: 'Available hours / week',
   rate: 'Rate (' + currencyCode + ')',
   margin: 'Margin (' + currencyCode + ')',
 };

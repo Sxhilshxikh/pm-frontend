@@ -1,7 +1,8 @@
 import Icon from '../../components/Icon.jsx';
+import SummaryCard from '../../components/SummaryCard.jsx';
 import DataTable from '../records/DataTable.jsx';
 import { matches } from '../records/search.js';
-import { modules, teams, types, projectStates } from '../records/projectModules.js';
+import { modules, teams, types, projectStates, teamLabel } from '../records/projectModules.js';
 import ProjectTimeline from './ProjectTimeline.jsx';
 
 function ProjectBreakdown({ title, rows, field, categories, onSelect }) {
@@ -15,7 +16,7 @@ function ProjectBreakdown({ title, rows, field, categories, onSelect }) {
       <h3>{title}</h3>
       {totals.map(({ label, count }) => (
         <button className="breakdown-row" key={label} onClick={() => onSelect(label)}>
-          <span>{label}</span>
+          <span>{field === 'team' ? teamLabel(label) : label}</span>
           <span className="breakdown-track" aria-hidden="true">
             <span style={{ width: (100 * count) / scale + '%' }} />
           </span>
@@ -60,36 +61,45 @@ export default function Overview({ data, query, edit, navigate, availableModules
     },
   ];
   const statuses = [
-    { label: 'Total projects', count: projects.length, open: () => navigate('projects') },
-    { label: 'Active projects', count: active, open: () => navigate('projects', 'Active') },
-    { label: 'At risk', count: atRisk, open: () => navigate('projects', '', 'Needs attention') },
-    { label: 'Closed projects', count: closed, open: () => navigate('projects', 'Closed') },
+    {
+      label: 'Total projects',
+      count: projects.length,
+      icon: 'folder',
+      tone: 'blue',
+      open: () => navigate('projects'),
+    },
+    {
+      label: 'Active projects',
+      count: active,
+      icon: 'activity',
+      tone: 'green',
+      open: () => navigate('projects', 'Active'),
+    },
+    {
+      label: 'At-risk projects',
+      count: atRisk,
+      icon: 'warning',
+      tone: 'amber',
+      open: () => navigate('projects', '', 'Needs attention'),
+    },
+    {
+      label: 'Closed projects',
+      count: closed,
+      icon: 'circle',
+      tone: 'purple',
+      open: () => navigate('projects', 'Closed'),
+    },
   ];
   const visible = projects.filter((p) => matches(p, query, data)).slice(0, 5);
   return (
     <>
-      <div className="overview-toolbar">
-        <details className="status-menu">
-          <summary className="button primary">
-            <Icon name="activity" size={16} /> Project status{' '}
-            <span className="status-count">
-              {active}/{projects.length}
-            </span>
-            <Icon name="down" size={14} />
-          </summary>
-          <div className="status-options">
-            {statuses.map(({ label, count, open }) => (
-              <button key={label} onClick={open}>
-                <span>{label}</span>
-                <strong>{count}</strong>
-              </button>
-            ))}
-          </div>
-        </details>
-        <span className="section-note">{user.team || 'All teams'} · Current snapshot</span>
+      <div className="summary-grid" role="group" aria-label="Project status">
+        {statuses.map(({ label, count, icon, tone, open }) => (
+          <SummaryCard key={label} label={label} count={count} icon={icon} tone={tone} onClick={open} />
+        ))}
       </div>
+      <ProjectTimeline projects={projects} />
       <div className="dashboard-grid">
-        <ProjectTimeline projects={projects} />
         <section className="panel attention-panel">
           <div className="panel-head">
             <div>
@@ -121,33 +131,37 @@ export default function Overview({ data, query, edit, navigate, availableModules
             Review at-risk projects <Icon name="arrow" size={15} />
           </button>
         </section>
-      </div>
-      <div className="section-heading">
-        <h2>Portfolio breakdown</h2>
-        <span className="section-note">Project counts by status, team, and type</span>
-      </div>
-      <div className="breakdown-grid">
-        <ProjectBreakdown
-          title="Projects by status"
-          rows={projects}
-          field="status"
-          categories={projectStates}
-          onSelect={(value) => navigate('projects', value)}
-        />
-        <ProjectBreakdown
-          title="Projects by team"
-          rows={projects}
-          field="team"
-          categories={teams}
-          onSelect={(value) => navigate('projects', '', '', { team: value })}
-        />
-        <ProjectBreakdown
-          title="Projects by type"
-          rows={projects}
-          field="type"
-          categories={types}
-          onSelect={(value) => navigate('projects', '', '', { type: value })}
-        />
+        <section className="panel breakdown-panel">
+          <div className="panel-head">
+            <div>
+              <h2>Portfolio breakdown</h2>
+              <p>Project counts by status, team, and type</p>
+            </div>
+          </div>
+          <div className="breakdown-grid">
+            <ProjectBreakdown
+              title="Projects by status"
+              rows={projects}
+              field="status"
+              categories={projectStates}
+              onSelect={(value) => navigate('projects', value)}
+            />
+            <ProjectBreakdown
+              title="Projects by team"
+              rows={projects}
+              field="team"
+              categories={teams}
+              onSelect={(value) => navigate('projects', '', '', { team: value })}
+            />
+            <ProjectBreakdown
+              title="Projects by type"
+              rows={projects}
+              field="type"
+              categories={types}
+              onSelect={(value) => navigate('projects', '', '', { type: value })}
+            />
+          </div>
+        </section>
       </div>
       <section className="panel portfolio-panel">
         <div className="panel-head">

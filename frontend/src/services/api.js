@@ -16,7 +16,7 @@ export async function request(path, { method = 'GET', body, signal } = {}) {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
-      credentials: 'omit',
+      credentials: 'same-origin',
       signal,
     });
   } catch (error) {

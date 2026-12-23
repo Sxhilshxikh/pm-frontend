@@ -1,12 +1,15 @@
 .access-shell {
   display: grid;
+  max-width: none;
   min-height: 100dvh;
   place-items: center;
   padding: 24px;
+  background: radial-gradient(ellipse at center, var(--icon-tint), transparent 54%);
 }
 .access-panel {
-  width: min(100%, 410px);
-  padding: 24px;
+  width: min(100%, 420px);
+  padding: clamp(20px, 5vw, 32px);
+  border-radius: 21px;
 }
 .access-head {
   display: flex;
@@ -44,16 +47,30 @@
   font-size: 13px;
 }
 .access-panel .access-error {
-  color: #9b2d41;
-}
-[data-theme='dark'] .access-panel .access-error {
-  color: #ffb7c3;
+  color: var(--danger-text);
 }
 .button:disabled {
   opacity: 0.65;
 }
 .profile > div {
   min-width: 0;
+}
+.users-notice {
+  margin: 0 18px 12px;
+  color: var(--muted);
+}
+.users-table {
+  max-height: 215px;
+  overflow: auto;
+}
+.users-table caption {
+  padding: 10px 15px;
+  text-align: left;
+  font-weight: 650;
+}
+.users-table small {
+  display: block;
+  color: var(--muted);
 }
 .profile strong {
   overflow: hidden;
@@ -62,7 +79,13 @@
 }
 @media (max-width: 760px) {
   .top-actions {
-    width: min(54vw, 244px);
+    width: min(48vw, 244px);
+    gap: 7px;
+  }
+  .theme-toggle {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
   }
   .top-actions .search {
     min-width: 0;

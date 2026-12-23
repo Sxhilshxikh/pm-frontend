@@ -1,20 +1,34 @@
 import Icon from '../../components/Icon.jsx';
-import { modules } from '../records/projectModules.js';
-import { dashboard } from './navigation.js';
+import { modules, teamLabel } from '../records/projectModules.js';
+import { dashboard, rolesPage, rolesTitle, timeFinanceModules } from './navigation.js';
 
 const groups = [
   ['DELIVERY', ['projects', 'milestones', 'resources', 'tasks']],
-  ['TIME & FINANCE', ['time', 'costs', 'billing', 'close']],
+  ['TIME & FINANCE', timeFinanceModules],
 ];
 
-export default function Sidebar({ page, open, navigate, availableModules, user }) {
+export default function Sidebar({
+  page,
+  open,
+  compact,
+  navigate,
+  availableModules,
+  user,
+  signingOut,
+  onSignOut,
+}) {
   return (
-    <aside className={'sidebar' + (open ? ' open' : '')}>
-      <a className="brand" href="#overview" onClick={() => navigate(dashboard)}>
+    <aside className={'sidebar' + (open ? ' open' : '')} id="workspace-navigation" inert={!open}>
+      <a
+        className="brand"
+        href="#overview"
+        aria-label="Amnikon Projects dashboard"
+        onClick={() => navigate(dashboard)}
+      >
         <span className="brand-icon">
           <Icon name="logo" size={24} />
         </span>
-        <span>
+        <span className="brand-label">
           <strong>Projects</strong>
           <small>AMNIKON TECHNOLOGIES</small>
         </span>
@@ -25,10 +39,12 @@ export default function Sidebar({ page, open, navigate, availableModules, user }
           <a
             href="#overview"
             aria-current={page === dashboard ? 'page' : undefined}
+            aria-label="Dashboard"
+            title={compact ? 'Dashboard' : undefined}
             onClick={() => navigate(dashboard)}
           >
             <Icon name="grid" />
-            <span>Overview</span>
+            <span>Dashboard</span>
           </a>
         </div>
         {groups
@@ -42,6 +58,8 @@ export default function Sidebar({ page, open, navigate, availableModules, user }
                   key={key}
                   href={'#' + key}
                   aria-current={page === key ? 'page' : undefined}
+                  aria-label={modules[key].name}
+                  title={compact ? modules[key].name : undefined}
                   onClick={() => navigate(key)}
                 >
                   <Icon name={modules[key].icon} />
@@ -50,13 +68,33 @@ export default function Sidebar({ page, open, navigate, availableModules, user }
               ))}
             </div>
           ))}
+        {user.role === 'Administrator' && (
+          <div className="nav-group">
+            <div className="nav-heading">ADMINISTRATION</div>
+            <a
+              href="#roles"
+              aria-current={page === rolesPage ? 'page' : undefined}
+              aria-label={rolesTitle}
+              title={compact ? rolesTitle : undefined}
+              onClick={() => navigate(rolesPage)}
+            >
+              <Icon name="shield" /> <span>{rolesTitle}</span>
+            </a>
+          </div>
+        )}
       </nav>
       <div className="workspace-footer">
-        <span className="workspace-indicator" />
-        <div>
-          <strong>Amnikon workspace</strong>
-          <small>{user.team || 'All teams'}</small>
-        </div>
+        <p>{teamLabel(user.team) || 'All teams'}</p>
+        <button
+          className="sign-out"
+          type="button"
+          onClick={onSignOut}
+          disabled={signingOut}
+          aria-label={signingOut ? 'Signing out…' : 'Sign out'}
+          title={compact ? 'Sign out' : undefined}
+        >
+          <Icon name="logout" size={17} /> <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>
+        </button>
       </div>
     </aside>
   );
